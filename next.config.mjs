@@ -1,12 +1,12 @@
 /** @type {import('next').NextConfig} */
-const isGitHubPages = process.env.GITHUB_ACTIONS === "true";
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 const nextConfig = {
   reactStrictMode: true,
   output: "export",
   trailingSlash: true,
-  basePath: isGitHubPages ? "/PDF-EDITOR" : "",
-  env: { NEXT_PUBLIC_BASE_PATH: isGitHubPages ? "/PDF-EDITOR" : "" },
+  basePath: basePath,
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
   images: { unoptimized: true },
   experimental: { serverComponentsExternalPackages: ["pdf-lib"] }
 };
