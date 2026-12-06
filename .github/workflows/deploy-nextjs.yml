@@ -32,6 +32,13 @@ jobs:
         run: npm run lint
       - name: Build static Next.js site
         run: npm run build
+      - name: Verify exported assets
+        run: |
+          test -f out/index.html
+          test -f out/manifest.webmanifest
+          test -f out/pdf.worker.min.mjs
+          test -d out/_next/static
+          if grep -q '/PDF-EDITOR/_next/' out/index.html; then exit 1; fi
       - name: Disable Jekyll processing
         run: touch ./out/.nojekyll
       - name: Setup Pages
