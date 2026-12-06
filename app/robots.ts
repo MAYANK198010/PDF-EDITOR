@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/api/"]
     },
-    sitemap: "https://mayank198010.github.io/PDF-EDITOR/sitemap.xml",
-    host: "https://mayank198010.github.io"
+    sitemap: "https://pdf-editor.uiapp.in/sitemap.xml",
+    host: "https://pdf-editor.uiapp.in"
   };
 }
