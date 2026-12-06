@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
 
-const siteUrl = "https://mayank198010.github.io/PDF-EDITOR";
+const siteUrl = "https://pdf-editor.uiapp.in";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -57,11 +57,11 @@ export const metadata: Metadata = {
     }
   },
   icons: {
-    icon: [{ url: "/PDF-EDITOR/icon.svg", type: "image/svg+xml" }],
-    shortcut: ["/PDF-EDITOR/icon.svg"],
-    apple: [{ url: "/PDF-EDITOR/apple-icon", sizes: "180x180", type: "image/png" }]
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: ["/icon.svg"],
+    apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }]
   },
-  manifest: "/PDF-EDITOR/manifest.webmanifest"
+  manifest: "/manifest.webmanifest"
 };
 
 const softwareApplicationSchema = {
