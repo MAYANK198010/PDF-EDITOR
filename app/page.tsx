@@ -303,7 +303,7 @@ export default function Home() {
           <span><span className="block font-['Manrope'] text-[19px] font-extrabold tracking-tight">PDF EDITOR<span className="text-emerald-600">.</span></span><span className="block text-[10px] font-semibold uppercase tracking-[.18em] text-slate-400">Simple document tools</span></span>
         </button>
         <nav className="hidden items-center gap-7 text-sm font-semibold text-slate-600 md:flex"><a href="#tools" className="hover:text-emerald-700">All tools</a><a href="#privacy" className="hover:text-emerald-700">Privacy</a><a href="#about" className="hover:text-emerald-700">About</a></nav>
-        <InstallApp/>
+        <a href="#download-app" className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#173f2d] px-3 py-2 text-xs font-bold text-white"><Download size={16}/> Download App</a>
         <div className="flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800"><ShieldCheck size={15}/> Files stay on your device</div>
       </div>
     </header>
@@ -312,7 +312,7 @@ export default function Home() {
       <div className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-white px-4 py-2 text-xs font-bold text-emerald-800 shadow-sm"><Sparkles size={14}/> Your everyday PDF workspace</div>
       <h1 className="mx-auto max-w-3xl font-['Manrope'] text-4xl font-extrabold leading-[1.12] tracking-[-.045em] text-[#172b21] md:text-6xl">FREE + ADS<br/><span className="text-emerald-700">FREE EDITOR</span></h1>
       <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-slate-500 md:text-lg">Useful PDF tools that get straight to the point. Merge, split, rotate and convert documents without complicated steps.</p>
-      <div className="mx-auto mt-9 flex max-w-xl flex-col items-center justify-center gap-3 sm:flex-row"><a href="#tools" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#173f2d] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/10 transition hover:bg-emerald-800 sm:w-auto">Explore PDF tools <ArrowRight size={16}/></a><span className="flex items-center gap-2 text-xs font-semibold text-slate-400"><ShieldCheck size={15} className="text-emerald-600"/> No signup · Browser processing</span></div>
+      <div className="mx-auto mt-9 flex max-w-xl flex-col items-center justify-center gap-3 sm:flex-row"><a href="#tools" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#173f2d] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/10 transition hover:bg-emerald-800 sm:w-auto">Explore PDF tools <ArrowRight size={16}/></a><div id="download-app" className="w-full scroll-mt-28 sm:w-auto"><InstallApp hero/></div></div>
     </section>
 
     <section id="tools" className="shell pb-20">
