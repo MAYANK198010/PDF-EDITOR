@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import "./globals.css";
 
 const siteUrl = "https://pdf-editor.uiapp.in";
@@ -14,7 +13,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Free PDF Editor Online | Merge, Split, Compress & Convert PDFs",
+    default: "Free PDF Editor Online – Merge, Split & Compress PDF",
     template: "%s | FREE EDITOR"
   },
   applicationName: "FREE EDITOR",
@@ -30,13 +29,13 @@ export const metadata: Metadata = {
   ],
   category: "Productivity",
   alternates: {
-    canonical: "/"
+    canonical: "https://pdf-editor.uiapp.in/"
   },
   openGraph: {
     type: "website",
     url: siteUrl,
     siteName: "FREE EDITOR",
-    title: "FREE EDITOR — Free Online PDF Tools",
+    title: "Free PDF Editor Online | FREE EDITOR",
     description: "Merge, split, compress, rotate and organize PDFs with simple browser-based tools. Your PDF files stay on your device.",
     locale: "en_IN",
   },
@@ -94,9 +93,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en-IN">
       <body>
         {children}
-        <Script id="software-application-schema" type="application/ld+json" strategy="beforeInteractive">
-          {JSON.stringify(softwareApplicationSchema)}
-        </Script>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(softwareApplicationSchema).replace(/</g,"\\u003c")}} />
       </body>
     </html>
   );
