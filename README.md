@@ -26,7 +26,7 @@ Open http://localhost:3000.
 - **Watermark PDF** — stamp custom text on all pages or selected page ranges.
 - **Remove watermark** — removes standard PDF `/Watermark` annotations from all pages or selected page ranges. It cannot erase watermarks flattened into page content, images or scans.
 - **Edit metadata** — updates title, author, subject and keywords.
-- **Compress PDF** — optimize PDF structure using object streams without rasterization or image downsampling. Returns the original if optimization is not smaller. Target size is best-effort; digital signatures may be invalidated by rewriting.
+- **Compress PDF** — optimize PDF structure and selectively recompress compatible RGB JPEG images at encoder quality 0.85 without rasterization or image downsampling. Returns the original if optimization is not smaller. Target size is best-effort; digital signatures may be invalidated by rewriting.
 - **Images to PDF** — combines JPG and PNG images in a user-controlled order.
 - **PDF details** — reads page count, file size and title metadata.
 - **Visual page manager** — preview page thumbnails, drag or move pages, mark pages for removal and export the result.
