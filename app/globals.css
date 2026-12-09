@@ -14,3 +14,7 @@ button { cursor: pointer; }
 .tool-card:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(28,55,43,.10); border-color: #b6dfc9; }
 .dropzone { border: 1.5px dashed #b9cfc2; background: linear-gradient(135deg,#fbfefc,#f2faf5); }
 .dropzone.dragging { border-color: #16845b; background: #e9f8ef; }
+
+@media (max-width: 640px) { .shell { width: calc(100% - 24px); } button, summary { min-height: 44px; } input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .tool-card { transition: none; } }
+:focus-visible { outline: 2px solid #16845b; outline-offset: 3px; }
