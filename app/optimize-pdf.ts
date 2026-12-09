@@ -1,12 +1,14 @@
+import { compactResources } from "./compact-resources";
 import { PDFDocument, PDFName, PDFRawStream, PDFNumber, PDFArray, decodePDFRawStream } from "pdf-lib";
 
 export async function optimizePdf(original:Uint8Array, quality:number, target?:number){
  const doc=await PDFDocument.load(original,{updateMetadata:false});
  const name=PDFName.of;
  const save=()=>doc.save({useObjectStreams:true,addDefaultPage:false,updateFieldAppearances:false});
+ const duplicates=await compactResources(doc);
  let best=await save();if(best.length>=original.length)best=original;
  let changed=0;
- if(target!==undefined&&best.length<=target)return {bytes:best,changed};
+ if(target!==undefined&&best.length<=target)return {bytes:best,changed,duplicates};
  for(const [ref,obj] of doc.context.enumerateIndirectObjects()){
   if(!(obj instanceof PDFRawStream))continue;
   const d=obj.dict;
@@ -27,7 +29,7 @@ export async function optimizePdf(original:Uint8Array, quality:number, target?:n
    canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
    const ctx=canvas.getContext("2d");if(!ctx)continue;
    if(jpeg){bitmap=await createImageBitmap(new Blob([new Uint8Array(source)],{type:"image/jpeg"}),{imageOrientation:"none"});if(bitmap.width!==width||bitmap.height!==height)continue;ctx.drawImage(bitmap,0,0);}else{const raw=decodePDFRawStream(obj).decode();const channels=gray?1:3;if(raw.length!==width*height*channels)continue;const pixels=ctx.createImageData(width,height);for(let i=0,j=0;i<raw.length;i+=channels,j+=4){pixels.data[j]=raw[i];pixels.data[j+1]=gray?raw[i]:raw[i+1];pixels.data[j+2]=gray?raw[i]:raw[i+2];pixels.data[j+3]=255;}ctx.putImageData(pixels,0,0);}
-   const scale=masked||iccRGB?1:Math.min(1,quality<=.76?2400/Math.max(width,height):quality<=.84?3200/Math.max(width,height):1);if(scale<1){const resized=document.createElement("canvas");resized.width=Math.max(1,Math.round(width*scale));resized.height=Math.max(1,Math.round(height*scale));const rc=resized.getContext("2d");if(!rc)continue;rc.imageSmoothingQuality="high";rc.drawImage(canvas,0,0,resized.width,resized.height);canvas.width=0;canvas.height=0;canvas=resized;}
+   const scale=masked||iccRGB?1:Math.min(1,quality<=.65?1800/Math.max(width,height):quality<=.76?2400/Math.max(width,height):quality<=.84?3200/Math.max(width,height):1);if(scale<1){const resized=document.createElement("canvas");resized.width=Math.max(1,Math.round(width*scale));resized.height=Math.max(1,Math.round(height*scale));const rc=resized.getContext("2d");if(!rc)continue;rc.imageSmoothingQuality="high";rc.drawImage(canvas,0,0,resized.width,resized.height);canvas.width=0;canvas.height=0;canvas=resized;}
    const blob=await new Promise<Blob|null>(resolve=>canvas!.toBlob(resolve,"image/jpeg",quality));
    if(!blob||blob.size>=source.length*.95)continue;
    const bytes=new Uint8Array(await blob.arrayBuffer());
