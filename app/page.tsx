@@ -299,15 +299,19 @@ export default function Home() {
   }
 
   return <main>
-    <header className="border-b border-emerald-100 bg-white/90 backdrop-blur sticky top-0 z-30">
-      <div className="shell flex h-[72px] items-center justify-between gap-5">
-        <button onClick={()=>{setActive(null);reset();}} className="flex items-center gap-3 text-left">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#153d2c] text-white"><FileText size={21}/></span>
-          <span><span className="block font-['Manrope'] text-[19px] font-extrabold tracking-tight">PDF EDITOR<span className="text-emerald-600">.</span></span><span className="block text-[10px] font-semibold uppercase tracking-[.18em] text-slate-400">Simple document tools</span></span>
-        </button>
-        <nav className="hidden items-center gap-7 text-sm font-semibold text-slate-600 md:flex"><a href="#tools" className="hover:text-emerald-700">All tools</a><a href="#privacy" className="hover:text-emerald-700">Privacy</a><a href="#about" className="hover:text-emerald-700">About</a></nav>
-        <a href="#download-app" className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#173f2d] px-3 py-2 text-xs font-bold text-white"><Download size={16}/> Download App</a>
-        <div className="flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800"><ShieldCheck size={15}/> Files stay on your device</div>
+    <header className="sticky top-0 z-30 border-b border-emerald-100 bg-white">
+      <div className="shell flex min-h-[64px] items-center justify-between gap-2 py-2 lg:min-h-[72px] lg:gap-5">
+        <a href="/" aria-label="Free PDF Editor home" className="flex min-w-0 flex-1 items-center gap-2 text-left lg:flex-none lg:gap-3">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#153d2c] text-white sm:h-10 sm:w-10"><FileText size={20}/></span>
+          <span className="min-w-0"><span className="block whitespace-nowrap text-sm font-extrabold tracking-tight sm:text-[19px]">PDF EDITOR<span className="text-emerald-600">.</span></span><span className="hidden text-[10px] font-semibold uppercase tracking-[.12em] text-slate-500 sm:block">Simple document tools</span></span>
+        </a>
+        <nav aria-label="Main navigation" className="hidden items-center gap-5 text-sm font-semibold text-slate-600 lg:flex"><a href="#tools" className="hover:text-emerald-700">All tools</a><a href="#privacy" className="hover:text-emerald-700">Privacy</a><a href="#about" className="hover:text-emerald-700">About</a></nav>
+        <a href="#download-app" aria-label="Download App" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#173f2d] px-2.5 text-xs font-bold text-white sm:px-4"><Download size={16}/><span className="sm:hidden">App</span><span className="hidden sm:inline">Download App</span></a>
+        <div className="hidden items-center gap-2 whitespace-nowrap rounded-full bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 xl:flex"><ShieldCheck size={15}/> Files stay on your device</div>
+        <details className="relative shrink-0 lg:hidden" onClick={e=>{const target=e.target as HTMLElement;if(target.closest("a"))e.currentTarget.open=false;}}>
+          <summary aria-label="Navigation menu" className="grid h-11 w-11 cursor-pointer list-none place-items-center rounded-xl border border-slate-200 text-slate-700 [&::-webkit-details-marker]:hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary>
+          <nav aria-label="Mobile navigation" className="absolute right-0 top-full mt-2 w-52 max-w-[calc(100vw-24px)] rounded-xl border border-slate-200 bg-white p-2 text-sm font-semibold shadow-lg"><a href="#tools" className="flex min-h-11 items-center rounded-lg px-3 hover:bg-emerald-50">All tools</a><a href="#privacy" className="flex min-h-11 items-center rounded-lg px-3 hover:bg-emerald-50">Privacy</a><a href="#about" className="flex min-h-11 items-center rounded-lg px-3 hover:bg-emerald-50">About</a><a href="#download-app" className="flex min-h-11 items-center rounded-lg px-3 hover:bg-emerald-50">Download App</a></nav>
+        </details>
       </div>
     </header>
 
