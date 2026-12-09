@@ -1,5 +1,7 @@
 "use client";
 import InstallApp from "./install-app";
+import Link from "next/link";
+import { seoTools } from "./seo-tools";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FileText, Scissors, Combine, RotateCw, Minimize2, Image, ShieldCheck, Droplets, FileImage, ArrowRight, UploadCloud, X, Download, LockKeyhole, LockKeyholeOpen, Search, Sparkles, Files, Trash2, ListPlus, Eraser, Hash, Tags, ChevronUp, ChevronDown } from "lucide-react";
@@ -73,6 +75,7 @@ export default function Home() {
   const [metaKeywords,setMetaKeywords] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const imageRef = useRef<HTMLInputElement>(null);
+  useEffect(()=>{const id=new URLSearchParams(window.location.search).get("tool");const tool=tools.find(t=>t.id===id);if(tool)setActive(tool.id);},[]);
   const selectedTool = tools.find(t=>t.id===active);
   const filtered = useMemo(()=>tools.filter(t=>(t.name+" "+t.description+" "+t.category).toLowerCase().includes(query.toLowerCase())),[query]);
 
@@ -310,7 +313,7 @@ export default function Home() {
 
     <section className="shell pb-12 pt-16 text-center md:pb-16 md:pt-24">
       <div className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-white px-4 py-2 text-xs font-bold text-emerald-800 shadow-sm"><Sparkles size={14}/> Your everyday PDF workspace</div>
-      <h1 className="mx-auto max-w-3xl font-['Manrope'] text-4xl font-extrabold leading-[1.12] tracking-[-.045em] text-[#172b21] md:text-6xl">FREE + ADS<br/><span className="text-emerald-700">FREE EDITOR</span></h1>
+      <h1 className="mx-auto max-w-3xl font-['Manrope'] text-4xl font-extrabold leading-[1.12] tracking-[-.045em] text-[#172b21] md:text-6xl">Free PDF Editor<br/><span className="text-emerald-700">Online</span></h1>
       <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-slate-500 md:text-lg">Useful PDF tools that get straight to the point. Merge, split, rotate and convert documents without complicated steps.</p>
       <div className="mx-auto mt-9 flex max-w-xl flex-col items-center justify-center gap-3 sm:flex-row"><a href="#tools" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#173f2d] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/10 transition hover:bg-emerald-800 sm:w-auto">Explore PDF tools <ArrowRight size={16}/></a><div id="download-app" className="w-full scroll-mt-28 sm:w-auto"><InstallApp hero/></div></div>
     </section>
@@ -323,6 +326,7 @@ export default function Home() {
 
     <section id="privacy" className="border-y border-emerald-100 bg-[#edf7f0] py-14"><div className="shell grid gap-8 md:grid-cols-3"><div className="flex gap-4"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-emerald-700"><ShieldCheck/></span><div><h3 className="font-bold">Private by design</h3><p className="mt-1 text-sm leading-6 text-slate-600">Selected PDF operations run locally in your browser. Files are not uploaded to our server.</p></div></div><div className="flex gap-4"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-emerald-700"><Files/></span><div><h3 className="font-bold">Straightforward tools</h3><p className="mt-1 text-sm leading-6 text-slate-600">Focused workflows with clear controls and downloadable results.</p></div></div><div className="flex gap-4"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-emerald-700"><Sparkles/></span><div><h3 className="font-bold">Made for everyday use</h3><p className="mt-1 text-sm leading-6 text-slate-600">A clean workspace that works across desktop, tablet and mobile screens.</p></div></div></div></section>
 
+    <section className="shell py-12"><h2 className="text-2xl font-bold">Free PDF tools for mobile and desktop</h2><p className="mt-3 max-w-3xl leading-7">Merge, split, rotate, compress and organize PDF documents directly in your browser. Use the online editor on your phone or computer without creating an account. Install the web app for convenient access.</p><div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{seoTools.map(t=><Link key={t.slug} href={"/tools/"+t.slug+"/"} className="rounded-xl border bg-white p-4 font-semibold text-emerald-800">{t.title} online</Link>)}</div><h2 className="mt-10 text-2xl font-bold">Frequently asked questions</h2><details className="mt-4 rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Can I edit PDF files on my phone?</summary><p className="mt-3">Yes. Use the browser tools to organize, rotate, merge or convert PDF pages. Direct editing of existing paragraph text is not currently supported.</p></details><details className="mt-3 rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold">Are my PDF files uploaded?</summary><p className="mt-3">The PDF processing tools operate locally in your browser.</p></details></section>
     <footer id="about" className="shell flex flex-col justify-between gap-4 py-8 text-xs text-slate-400 sm:flex-row"><p>© {new Date().getFullYear()} FREE EDITOR. Free browser-based PDF tools.</p><p>Local processing where supported · No account required</p></footer>
 
     {active && selectedTool && <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#10251b]/55 p-4 backdrop-blur-sm" onMouseDown={e=>{if(e.target===e.currentTarget){setActive(null);reset();}}}>
