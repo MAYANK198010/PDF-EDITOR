@@ -1,4 +1,5 @@
 "use client";
+import InstallApp from "./install-app";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FileText, Scissors, Combine, RotateCw, Minimize2, Image, ShieldCheck, Droplets, FileImage, ArrowRight, UploadCloud, X, Download, LockKeyhole, LockKeyholeOpen, Search, Sparkles, Files, Trash2, ListPlus, Eraser, Hash, Tags, ChevronUp, ChevronDown } from "lucide-react";
@@ -302,6 +303,7 @@ export default function Home() {
           <span><span className="block font-['Manrope'] text-[19px] font-extrabold tracking-tight">PDF EDITOR<span className="text-emerald-600">.</span></span><span className="block text-[10px] font-semibold uppercase tracking-[.18em] text-slate-400">Simple document tools</span></span>
         </button>
         <nav className="hidden items-center gap-7 text-sm font-semibold text-slate-600 md:flex"><a href="#tools" className="hover:text-emerald-700">All tools</a><a href="#privacy" className="hover:text-emerald-700">Privacy</a><a href="#about" className="hover:text-emerald-700">About</a></nav>
+        <InstallApp/>
         <div className="flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800"><ShieldCheck size={15}/> Files stay on your device</div>
       </div>
     </header>
