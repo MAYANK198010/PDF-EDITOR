@@ -57,3 +57,7 @@ PDF inputs are read through the browser File API and processed in the page. This
 - Tailwind CSS
 - pdf-lib for document structure and drawing operations
 - Lucide React icons
+
+## Install FREE EDITOR
+
+Use Install app in the header on supported browsers. On iOS use Safari Share > Add to Home Screen. Production builds generate PNG icons and a versioned service worker that precaches static application assets, including the local PDF worker. Offline use requires a successful initial cache installation. PDF inputs and passwords are not cached by the service worker. The PWA targets the custom domain root.
