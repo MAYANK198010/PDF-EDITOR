@@ -17,7 +17,7 @@ export const seoTools = [
     "slug": "compress-pdf",
     "id": "compress",
     "title": "Compress PDF",
-    "description": "Optimize PDF structure without rasterizing pages or reducing image resolution. File size savings depend on the original document.",
+    "description": "Optimize PDF structure and selectively recompress compatible JPEG images without reducing pixel dimensions or rasterizing text. Savings vary by document.",
     "steps": "Choose a PDF and preserve quality or enter a best-effort target size. Download the optimized file; if no reduction is possible, the original is returned."
   },
   {
