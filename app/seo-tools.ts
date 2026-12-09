@@ -17,8 +17,8 @@ export const seoTools = [
     "slug": "compress-pdf",
     "id": "compress",
     "title": "Compress PDF",
-    "description": "Reduce PDF file size using adjustable image compression. Target size is best-effort; searchable text and vectors are not retained.",
-    "steps": "Choose a PDF and a compression level or target size. Review the downloaded result for readability."
+    "description": "Optimize PDF structure without rasterizing pages or reducing image resolution. File size savings depend on the original document.",
+    "steps": "Choose a PDF and preserve quality or enter a best-effort target size. Download the optimized file; if no reduction is possible, the original is returned."
   },
   {
     "slug": "rotate-pdf",
