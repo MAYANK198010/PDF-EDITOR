@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "tsc --noEmit",
     "prebuild": "node scripts/copy-pdf-worker.mjs",
-    "predev": "node scripts/copy-pdf-worker.mjs"
+    "predev": "node scripts/copy-pdf-worker.mjs",
+    "postbuild": "node scripts/build-pwa.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
