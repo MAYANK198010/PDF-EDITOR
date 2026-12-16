@@ -1,5 +1,12 @@
 export const seoTools = [
   {
+    "slug": "increase-pdf-image-size",
+    "id": "increase",
+    "title": "Increase PDF or Image File Size",
+    "description": "Increase PDF, PNG, JPEG or WebP file storage size to a larger target without modifying page content or pixels. Original bytes are preserved, and non-visual padding is added in a format-aware way.",
+    "steps": "Choose a PDF or image, enter a target size in KB or MB that is greater than the original, then download the size-increased copy. Digital signatures and file checksums may be invalidated."
+  },
+  {
     "slug": "merge-pdf",
     "id": "merge",
     "title": "Merge PDF",
