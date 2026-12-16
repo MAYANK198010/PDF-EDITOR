@@ -81,7 +81,7 @@ function appendPngChunks(bytes: Uint8Array, increase: number): Uint8Array {
   let cursor = iend;
   let remaining = increase;
   while (remaining > 0) {
-    const length = Math.min(MAX_CHUNK_PAYLOAD, remaining - 12);
+    const length = remaining <= MAX_CHUNK_PAYLOAD + 12 ? remaining - 12 : Math.min(MAX_CHUNK_PAYLOAD, remaining - 24);
     const total = length + 12;
     // PNG private ancillary, safe-to-copy chunk: raNd.
     writeU32BE(out, cursor, length);
@@ -101,7 +101,7 @@ function appendJpegComments(bytes: Uint8Array, increase: number): Uint8Array {
   out.set(bytes.subarray(0, at));
   let cursor = at, remaining = increase;
   while (remaining > 0) {
-    const total = Math.min(65537, remaining);
+    const total = remaining <= 65537 ? remaining : Math.min(65537, remaining - 4);
     if (total < 4) throw new Error("JPEG cannot represent this exact target size with comment segments.");
     out[cursor] = 0xff; out[cursor + 1] = 0xfe;
     const declared = total - 2;
@@ -124,7 +124,7 @@ function appendWebpChunks(bytes: Uint8Array, increase: number): Uint8Array {
   writeU32LE(out, 4, out.length - 8);
   let cursor = bytes.length, remaining = increase;
   while (remaining > 0) {
-    const total = Math.min(MAX_CHUNK_PAYLOAD + 8, remaining);
+    const total = remaining <= MAX_CHUNK_PAYLOAD + 8 ? remaining : Math.min(MAX_CHUNK_PAYLOAD + 8, remaining - 8);
     const payload = total - 8; // always even, so no RIFF alignment byte is needed
     out.set([0x4a, 0x55, 0x4e, 0x4b], cursor); // JUNK
     writeU32LE(out, cursor + 4, payload);
