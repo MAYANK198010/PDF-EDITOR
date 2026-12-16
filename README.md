@@ -13,6 +13,8 @@ Open http://localhost:3000.
 
 ## Browser-side tools
 
+- **Increase PDF / image size** — enter a target size in decimal KB or MB and create a larger PDF, PNG, JPEG or WebP without re-encoding any image pixels or rewriting existing PDF page content. PDF uses whitespace before its final EOF marker, PNG uses CRC-protected private ancillary chunks, JPEG uses comment segments, and WebP uses RIFF JUNK chunks. The original bytes remain present (except the WebP RIFF size field). Targets must exceed the input size; maximum increase is 128 MiB. Small exact size increments may not be representable by an image format. A changed file hash or invalidated digital signature is expected. This feature changes file storage length, not visual fidelity or resolution.
+
 - **Merge PDF** — combines multiple PDFs in a user-controlled order. Use the up/down controls to reorder files before merging.
 - **Split PDF** — split by pages per file or custom page groups.
 - **Extract pages** — creates a new PDF from page selections such as `1, 3-5, 8`.
