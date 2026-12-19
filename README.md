@@ -28,7 +28,7 @@ Open http://localhost:3000.
 - **Watermark PDF** — stamp custom text on all pages or selected page ranges.
 - **Remove watermark** — removes standard PDF `/Watermark` annotations from all pages or selected page ranges. It cannot erase watermarks flattened into page content, images or scans.
 - **Edit metadata** — updates title, author, subject and keywords.
-- **Compress PDF** — optimize PDF structure and selectively recompress compatible RGB JPEG images at encoder quality 0.85 without rasterization or image downsampling. Returns the original if optimization is not smaller. Target size is best-effort; digital signatures may be invalidated by rewriting.
+- **Compress PDF** — optimize PDF structure, deduplicate identical streams and selectively recompress compatible embedded images without rasterizing PDF pages. Target size mode uses decimal KB/MB and an adaptive JPEG quality search across the original image streams: it preserves image dimensions, page sizes, text and vector content, and optionally tries grayscale when moderate color compression is insufficient. It verifies the serialized size of each candidate and reports the actual result, including when the target cannot be met. Color is preserved by default. Quality presets may resize large images. JPEG compression is lossy; inspect scanned text, stamps and QR codes. Digital signatures may be invalidated by rewriting.
 - **Images to PDF** — combines JPG and PNG images in a user-controlled order.
 - **PDF details** — reads page count, file size and title metadata.
 - **Visual page manager** — preview page thumbnails, drag or move pages, mark pages for removal and export the result.
@@ -49,7 +49,7 @@ PDF inputs are read through the browser File API and processed in the page. This
 
 ## Current limitations
 
-- A full visual text editor, OCR, Word/Excel/PowerPoint conversions, password encryption, and real image recompression are not included yet. The visual page manager handles page order and removal, not text or image content editing.
+- A full visual text editor, OCR and Word/Excel/PowerPoint conversions are not included yet. Complex or unsupported image streams are left unchanged; exact compression targets cannot be guaranteed. The visual page manager handles page order and removal, not text or image content editing.
 - Browser memory limits depend on the user's device and the size of input documents.
 - Some encrypted, malformed, or unusual PDFs may not be supported by PDF-lib or PDF.js.
 
