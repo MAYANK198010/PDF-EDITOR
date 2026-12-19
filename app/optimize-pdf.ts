@@ -1,7 +1,11 @@
 import { compactResources } from "./compact-resources";
+import { Jpeg2000Encoder, Jpeg2000UnavailableError } from "./jpeg2000";
 import { PDFDocument, PDFName, PDFRawStream, PDFNumber, PDFArray, PDFRef, decodePDFRawStream } from "pdf-lib";
 
+export type CompressionFormat = "jpeg" | "jpeg2000";
+
 export type CompressionOptions = {
+  format?: CompressionFormat;
   /** Decimal bytes, not KiB. When set, retain the original image dimensions. */
   target?: number;
   allowGrayscale?: boolean;
@@ -13,6 +17,7 @@ export type CompressionResult = {
   changed: number;
   duplicates: number;
   quality: number | null;
+  format: CompressionFormat | null;
   grayscaleImages: number;
 };
 
@@ -70,6 +75,7 @@ async function encodeImage(
   preserveResolution: boolean,
   grayscale: boolean,
   doc: PDFDocument,
+  wavelet?: { encoder: Jpeg2000Encoder; targetBytes: number },
 ): Promise<{ stream: PDFRawStream; grayscaled: boolean } | null> {
   const { stream, width, height, jpeg, gray, iccRGB } = image;
   const original = stream.getContents();
@@ -98,6 +104,32 @@ async function encodeImage(
       }
       ctx.putImageData(pixels, 0, 0);
     }
+    if (wavelet) {
+      // The standard JP2 container uses DeviceRGB or DeviceGray. Do not
+      // reinterpret profiled images, and never resample in this mode.
+      const mono = gray || grayscale;
+      const channels = mono ? 1 : 3;
+      const rgba = ctx.getImageData(0, 0, width, height).data;
+      const pixels = new Uint8Array(width * height * channels);
+      for (let i = 0, j = 0; i < rgba.length; i += 4) {
+        if (mono) {
+          pixels[j++] = gray ? rgba[i] : Math.round(.299 * rgba[i] + .587 * rgba[i + 1] + .114 * rgba[i + 2]);
+        } else {
+          pixels[j++] = rgba[i];
+          pixels[j++] = rgba[i + 1];
+          pixels[j++] = rgba[i + 2];
+        }
+      }
+      const bytes = await wavelet.encoder.encode(pixels, width, height, channels, wavelet.targetBytes);
+      if (bytes.length >= original.length) return null;
+      const dict = stream.dict.clone(doc.context);
+      dict.set(n("Length"), PDFNumber.of(bytes.length));
+      dict.set(n("Filter"), n("JPXDecode"));
+      dict.set(n("ColorSpace"), n(mono ? "DeviceGray" : "DeviceRGB"));
+      // Width, Height and BitsPerComponent remain as in the original dictionary.
+      return { stream: PDFRawStream.of(dict, bytes), grayscaled: grayscale && !gray };
+    }
+
     // Keep ICC-managed images in their original color space. The native canvas
     // JPEG encoder may store neutral RGB as three components, so do not tag it DeviceGray.
     const grayscaled = grayscale && !gray && !iccRGB;
@@ -131,7 +163,8 @@ async function encodeImage(
     dict.set(n("Width"), PDFNumber.of(canvas.width));
     dict.set(n("Height"), PDFNumber.of(canvas.height));
     return { stream: PDFRawStream.of(dict, bytes), grayscaled };
-  } catch {
+  } catch (error) {
+    if (error instanceof Jpeg2000UnavailableError) throw error;
     // A browser decoder can reject individual images; leave those images untouched.
     return null;
   } finally {
@@ -142,10 +175,10 @@ async function encodeImage(
 
 /** Optimize embedded images, never rasterize the pages or rewrite their drawing instructions. */
 export async function optimizePdf(original: Uint8Array, quality: number, options: CompressionOptions = {}): Promise<CompressionResult> {
-  const { target, allowGrayscale = false, onProgress } = options;
-  if (!Number.isFinite(quality) || quality < MIN_QUALITY || quality > 1) throw new Error("Invalid JPEG quality.");
+  const { target, format = "jpeg", allowGrayscale = false, onProgress } = options;
+  if (!Number.isFinite(quality) || quality < MIN_QUALITY || quality > 1) throw new Error("Invalid image compression quality.");
   if (target !== undefined && (!Number.isSafeInteger(target) || target < 1)) throw new Error("Enter a valid positive target size.");
-  let best: CompressionResult = { bytes: original, changed: 0, duplicates: 0, quality: null, grayscaleImages: 0 };
+  let best: CompressionResult = { bytes: original, changed: 0, duplicates: 0, quality: null, format: null, grayscaleImages: 0 };
   if (target !== undefined && original.length <= target) return best;
 
   const doc = await PDFDocument.load(original, { updateMetadata: false });
@@ -155,8 +188,96 @@ export async function optimizePdf(original: Uint8Array, quality: number, options
   const compact = await save();
   if (compact.length < best.bytes.length) best = { ...best, bytes: compact, duplicates };
   if (target !== undefined && best.bytes.length <= target) return best;
-  const images = findImages(doc);
+  const images = findImages(doc).filter(image => format !== "jpeg2000" || (!image.iccRGB && image.width * image.height <= 8_000_000));
   if (!images.length) return best;
+
+  if (format === "jpeg2000") {
+    // Reserve space for page structure, unmodified resources and JP2 headers.
+    // Allocate image bytes proportionally to the original streams' sizes,
+    // with an equal minimum share so sparse pages still retain their detail.
+    const originalImageBytes = images.reduce((total, image) => total + image.stream.getContents().length, 0);
+    const fixedBytes = Math.max(0, compact.length - originalImageBytes);
+    // Avoid tiny codestreams that can erase scanned text entirely. This
+    // conservative byte-per-pixel floor is a safeguard, not a guarantee
+    // of readability; the target may remain unmet.
+    const imageFloor = (image: ImageSource) => Math.max(320, Math.min(
+      Math.floor(image.stream.getContents().length * .9),
+      Math.ceil(image.width * image.height * .01),
+    ));
+    const minimum = images.reduce((total, image) => total + imageFloor(image), 0);
+    const maximum = originalImageBytes;
+    const presetFraction = quality >= .90 ? .82 : quality >= .80 ? .60 : .42;
+    const initialBudget = Math.max(minimum, Math.min(maximum,
+      target === undefined ? Math.floor(maximum * presetFraction) : target - fixedBytes - Math.max(300, 100 * images.length)));
+    const worker = new Jpeg2000Encoder();
+    try {
+      async function waveletTrial(budget: number, gray: boolean): Promise<CompressionResult> {
+        let changed = 0, grayscaleImages = 0;
+        try {
+          for (let i = 0; i < images.length; i++) {
+            const image = images[i];
+            const weight = .30 / images.length + .70 * image.stream.getContents().length / originalImageBytes;
+            const targetBytes = Math.max(imageFloor(image), Math.floor(budget * weight));
+            onProgress?.(`JPEG 2000: encoding image ${i + 1} of ${images.length}${gray ? " (grayscale fallback)" : ""}…`);
+            const encoded = await encodeImage(image, quality, true, gray, doc, { encoder: worker, targetBytes });
+            if (encoded) {
+              doc.context.assign(image.ref, encoded.stream);
+              changed++;
+              if (encoded.grayscaled) grayscaleImages++;
+            }
+          }
+          const result: CompressionResult = {
+            bytes: changed ? await save() : compact, changed, duplicates,
+            quality: null, format: changed ? "jpeg2000" : null, grayscaleImages,
+          };
+          if (result.bytes.length < best.bytes.length) best = result;
+          return result;
+        } finally {
+          // Re-encode original pixels on each retry, not previous lossy output.
+          for (const image of images) doc.context.assign(image.ref, image.stream);
+        }
+      }
+
+      if (target === undefined) {
+        await waveletTrial(initialBudget, false);
+        return best;
+      }
+
+      const limit = target;
+      async function fitBudget(gray: boolean): Promise<CompressionResult | null> {
+        let budget = initialBudget;
+        let fitting: { budget: number; result: CompressionResult } | null = null;
+        const tried = new Set<number>();
+        for (let i = 0; i < 4; i++) {
+          if (tried.has(budget)) break;
+          tried.add(budget);
+          const result = await waveletTrial(budget, gray);
+          const delta = limit - result.bytes.length;
+          if (delta >= 0) {
+            if (!fitting || budget > fitting.budget) fitting = { budget, result };
+            // Avoid needless retries once the actual output is close to its ceiling.
+            if (delta <= Math.max(700, limit * .015) || !result.changed || budget >= maximum) break;
+            budget = Math.min(maximum, budget + Math.max(1, Math.floor(delta * .85)));
+          } else {
+            if (fitting) break;
+            if (budget <= minimum) break;
+            budget = Math.max(minimum, budget - Math.max(512, Math.ceil(-delta * 1.1)));
+          }
+        }
+        return fitting?.result ?? null;
+      }
+
+      const color = await fitBudget(false);
+      if (color) return color;
+      if (allowGrayscale && images.some(image => !image.gray)) {
+        const mono = await fitBudget(true);
+        if (mono) return mono;
+      }
+      return best;
+    } finally {
+      worker.close();
+    }
+  }
 
   // Every trial starts with the original streams (no cumulative JPEG damage).
   async function trial(q: number, grayscale: boolean): Promise<CompressionResult> {
@@ -173,7 +294,7 @@ export async function optimizePdf(original: Uint8Array, quality: number, options
       }
       const result: CompressionResult = {
         bytes: changed ? await save() : compact, changed, duplicates,
-        quality: changed ? q : null, grayscaleImages,
+        quality: changed ? q : null, format: changed ? "jpeg" : null, grayscaleImages,
       };
       if (result.bytes.length < best.bytes.length) best = result;
       return result;

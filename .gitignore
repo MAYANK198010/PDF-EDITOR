@@ -5,3 +5,8 @@ build
 .env*
 .DS_Store
 *.log
+
+# Generated browser codec assets
+public/pdf.worker.min.mjs
+public/openjpegwasm.js
+public/openjpegwasm.wasm

@@ -40,6 +40,9 @@ jobs:
           test -f out/icon-192.png
           test -f out/icon-512.png
           test -f out/pdf.worker.min.mjs
+          test -f out/jpeg2000-worker.js
+          test -f out/openjpegwasm.js
+          test -f out/openjpegwasm.wasm
           test -d out/_next/static
           if grep -q '/PDF-EDITOR/_next/' out/index.html; then exit 1; fi
       - name: Disable Jekyll processing

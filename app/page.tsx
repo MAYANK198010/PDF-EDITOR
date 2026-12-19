@@ -1,6 +1,6 @@
 "use client";
 import InstallApp from "./install-app";
-import { optimizePdf } from "./optimize-pdf";
+import { optimizePdf, type CompressionFormat } from "./optimize-pdf";
 import { increaseFileSize, MAX_SIZE_INCREASE_BYTES } from "./increase-file-size";
 import Link from "next/link";
 import { seoTools } from "./seo-tools";
@@ -53,6 +53,7 @@ export default function Home() {
   const [pagesPerFile,setPagesPerFile] = useState(1);
   const [imageQuality,setImageQuality]=useState(.82);
   const [compressMode,setCompressMode] = useState<"preset"|"target">("preset");
+  const [compressionFormat,setCompressionFormat] = useState<CompressionFormat>("jpeg2000");
   const [targetSizeMb,setTargetSizeMb] = useState(2);
   const [allowGrayscale,setAllowGrayscale] = useState(false);
   const [targetUnit,setTargetUnit]=useState("MB");
@@ -145,7 +146,7 @@ export default function Home() {
     setFiles(old=>[...old,...accepted.map(file=>({file,id: crypto.randomUUID()}))]);
     setMessage("");
   }
-  function reset() { setFiles([]); setMessage(""); setPagePreviews([]); setVisualOrder([]); setVisualRemove([]); setPageRange("1-2"); setPageOrder("1, 2, 3"); setSplitMode("chunks"); setSplitRanges("1-3; 4-6"); setPagesPerFile(1); setCompressMode("preset"); setTargetSizeMb(2); setTargetUnit("MB"); setAllowGrayscale(false); setIncreaseTarget("2"); setIncreaseUnit("MB"); setRotationScope("all"); setWatermarkScope("all"); setUnlockPassword(""); setUnlockAuthorized(false); setProtectPassword(""); setProtectConfirm(""); setBlankCount(1); setBlankPosition("end"); setImageFormat("png"); setNumberStart(1); setMetaTitle(""); setMetaAuthor(""); setMetaSubject(""); setMetaKeywords(""); if(inputRef.current) inputRef.current.value=""; if(imageRef.current) imageRef.current.value=""; }
+  function reset() { setFiles([]); setMessage(""); setPagePreviews([]); setVisualOrder([]); setVisualRemove([]); setPageRange("1-2"); setPageOrder("1, 2, 3"); setSplitMode("chunks"); setSplitRanges("1-3; 4-6"); setPagesPerFile(1); setCompressMode("preset"); setCompressionFormat("jpeg2000"); setTargetSizeMb(2); setTargetUnit("MB"); setAllowGrayscale(false); setIncreaseTarget("2"); setIncreaseUnit("MB"); setRotationScope("all"); setWatermarkScope("all"); setUnlockPassword(""); setUnlockAuthorized(false); setProtectPassword(""); setProtectConfirm(""); setBlankCount(1); setBlankPosition("end"); setImageFormat("png"); setNumberStart(1); setMetaTitle(""); setMetaAuthor(""); setMetaSubject(""); setMetaKeywords(""); if(inputRef.current) inputRef.current.value=""; if(imageRef.current) imageRef.current.value=""; }
   function download(bytes: Uint8Array, name: string) {
     const blob = new Blob([bytes.slice().buffer as ArrayBuffer],{type:"application/pdf"});
     const url = URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url);
@@ -191,11 +192,11 @@ export default function Home() {
       } else if(active==="compress") {
         const original=new Uint8Array(await files[0].file.arrayBuffer());
         const target=compressMode==="target"?Math.floor(targetSizeMb*(targetUnit==="KB"?1000:1000000)):undefined;
-        const {bytes:chosen,changed,duplicates,quality,grayscaleImages}=await optimizePdf(original,imageQuality,{target,allowGrayscale,onProgress:setMessage});
+        const {bytes:chosen,changed,duplicates,quality,format,grayscaleImages}=await optimizePdf(original,imageQuality,{target,format:compressionFormat,allowGrayscale,onProgress:setMessage});
         const saved=100*(1-chosen.length/original.length);
         download(chosen,files[0].file.name.replace(/\.pdf$/i,"")+"-optimized.pdf");
-        const targetStatus=target===undefined?"":chosen.length<=target?"Maximum size reached. ":"Target not reached; smallest tested result returned. ";
-        const detail=quality===null?"":("JPEG encoder quality: "+Math.round(quality*100)+"%. ");
+        const targetStatus=target===undefined?"":chosen.length<=target?"Target met. ":"Target not reached; smallest tested result returned. ";
+        const detail=format==="jpeg2000"?"JPEG 2000 wavelet compression; original image dimensions retained. ":quality===null?"":("JPEG encoder quality: "+Math.round(quality*100)+"%. ");
         setMessage((original.length/1000).toFixed(2)+" KB → "+(chosen.length/1000).toFixed(2)+" KB ("+saved.toFixed(1)+"% smaller; "+chosen.length.toLocaleString()+" bytes). "+targetStatus+changed+" embedded images optimized; "+duplicates+" duplicate streams consolidated. "+detail+(grayscaleImages?grayscaleImages+" color images converted to grayscale. ":"")+(saved===0?"No reduction needed or available; original returned. ":"")+(changed?"Image compression is lossy. Inspect small text, stamps and QR codes before use.":""));
       } else if(active==="watermark") {
         const doc=await PDFDocument.load(await files[0].file.arrayBuffer());const font=await doc.embedFont("Helvetica");
@@ -371,14 +372,18 @@ export default function Home() {
           </div>}
           {active==="compress"&&<div className="mt-5 space-y-4">
             <div><label className="mb-2 block text-sm font-semibold">Compression method</label><div className="grid grid-cols-2 gap-2">{([{value:"preset",label:"Quality preset"},{value:"target",label:"Target size"}] as const).map(option=><button key={option.value} onClick={()=>setCompressMode(option.value)} className={`rounded-xl border py-2 text-sm font-bold ${compressMode===option.value?"border-emerald-600 bg-emerald-50 text-emerald-800":"border-slate-200 text-slate-600"}`}>{option.label}</button>)}</div></div>
+            <label className="block text-sm font-semibold">Compression format
+              <select value={compressionFormat} onChange={e=>setCompressionFormat(e.target.value as CompressionFormat)} className="mt-2 w-full rounded-xl border p-3"><option value="jpeg2000">JPEG 2000 — high-quality compression</option><option value="jpeg">Standard JPEG — maximum compatibility</option></select>
+              <span className="mt-1 block text-xs font-normal text-slate-500">{compressionFormat==="jpeg2000"?"Wavelet compression reduces block artifacts at small file sizes. Some older PDF viewers may not support it.":"Works with a wider range of PDF readers and older upload systems."}</span>
+            </label>
             {compressMode==="target"&&<>
               <label className="block text-sm font-semibold">Maximum file size
                 <div className="mt-2 flex gap-2"><input type="number" min=".001" step="any" value={targetSizeMb} onChange={e=>setTargetSizeMb(Math.max(.001,Number(e.target.value)||.001))} className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 font-normal"/><select value={targetUnit} onChange={e=>setTargetUnit(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5"><option>KB</option><option>MB</option></select></div>
               </label>
               <label className="flex items-start gap-2 rounded-xl border border-slate-200 p-3 text-sm"><input type="checkbox" className="mt-1" checked={allowGrayscale} onChange={e=>setAllowGrayscale(e.target.checked)}/><span><span className="block font-semibold">Allow grayscale fallback</span><span className="text-xs text-slate-500">May remove color from compatible images to reach a smaller size. Leave off if stamps, photos or other color information matter.</span></span></label>
             </>}
-            <label className="block text-sm font-semibold">{compressMode==="target"?"Starting image quality":"Image compression quality"}<select value={imageQuality} onChange={e=>setImageQuality(Number(e.target.value))} className="mt-2 w-full rounded-xl border p-3"><option value={.92}>High quality</option><option value={.82}>Balanced — recommended</option><option value={.76}>Stronger — smaller file</option></select></label>
-            <p className="rounded-xl bg-emerald-50 p-3 text-xs leading-5 text-emerald-800">{compressMode==="target"?"Automatically tests JPEG quality levels to find a result within your limit. Original page sizes and image dimensions are preserved; very small limits can require heavy lossy compression or be impossible.":"Optimizes compatible images at the selected quality. Balanced and stronger presets may resize large images."} PDF text and vectors are preserved; scanned text may lose clarity. Unsupported and masked images are unchanged. Digital signatures may be invalidated.</p>
+            {(compressionFormat==="jpeg"||compressMode==="preset")&&<label className="block text-sm font-semibold">{compressMode==="target"?"Starting image quality":"Image compression quality"}<select value={imageQuality} onChange={e=>setImageQuality(Number(e.target.value))} className="mt-2 w-full rounded-xl border p-3"><option value={.92}>High quality</option><option value={.82}>Balanced — recommended</option><option value={.76}>Stronger — smaller file</option></select></label>}
+            <p className="rounded-xl bg-emerald-50 p-3 text-xs leading-5 text-emerald-800">{compressionFormat==="jpeg2000"?(compressMode==="target"?"Allocates the available file size across embedded images and measures the resulting PDF. Original dimensions are retained; colors stay in color unless grayscale fallback is enabled. A minimum image-byte budget helps protect legibility, so very small limits may not be reached.":"Wavelet compression retains original image dimensions and colors. Higher quality uses more bytes."):(compressMode==="target"?"Automatically tests JPEG quality levels to fit your limit without resizing images. Very small limits can require heavy lossy compression or be impossible.":"Optimizes compatible images at the selected quality. Balanced and stronger presets may resize large images.")} Both formats retain PDF text and vectors, but image compression is lossy. Inspect small scanned text, stamps and QR codes. Unsupported and masked images are unchanged. Digital signatures may be invalidated.</p>
           </div>}
           {active==="unlock"&&<div className="mt-5 space-y-3"><label className="block text-sm font-semibold">Document password<input type="password" autoComplete="off" value={unlockPassword} onChange={e=>setUnlockPassword(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal" placeholder="Enter the correct password"/></label><label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={unlockAuthorized} onChange={e=>setUnlockAuthorized(e.target.checked)}/>I own this PDF or have permission to remove its protection.</label><p className="text-xs text-slate-500">Supports compatible AES-256 and legacy RC4 documents. Other encryption types may not work. Digital signatures may become invalid. No password recovery or guessing.</p></div>}
           {active==="protect"&&<div className="mt-5 space-y-3"><label className="block text-sm font-semibold">Open password<input type="password" autoComplete="new-password" value={protectPassword} onChange={e=>setProtectPassword(e.target.value)} minLength={8} placeholder="At least 8 characters" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal"/></label><label className="block text-sm font-semibold">Confirm password<input type="password" autoComplete="new-password" value={protectConfirm} onChange={e=>setProtectConfirm(e.target.value)} placeholder="Enter the same password again" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal"/></label><p className="text-xs text-slate-500">AES-256 encryption runs in your browser. Keep the password safe; it cannot be recovered if lost.</p></div>}

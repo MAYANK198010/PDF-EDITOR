@@ -9,18 +9,20 @@
     "lint": "tsc --noEmit",
     "prebuild": "node scripts/copy-pdf-worker.mjs",
     "predev": "node scripts/copy-pdf-worker.mjs",
-    "postbuild": "node scripts/build-pwa.mjs"
+    "postbuild": "node scripts/build-pwa.mjs",
+    "test:jpeg2000": "node --test scripts/test-jpeg2000.mjs"
   },
   "dependencies": {
+    "@cornerstonejs/codec-openjpeg": "1.3.6",
+    "@pdfsmaller/pdf-decrypt": "1.0.1",
+    "@pdfsmaller/pdf-encrypt": "^1.2.0",
     "lucide-react": "^0.468.0",
     "next": "^14.2.15",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "4.10.38",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "sharp": "^0.33.5",
-    "@pdfsmaller/pdf-encrypt": "^1.2.0",
-    "@pdfsmaller/pdf-decrypt": "1.0.1"
+    "sharp": "^0.33.5"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

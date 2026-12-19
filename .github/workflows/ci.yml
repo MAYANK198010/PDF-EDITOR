@@ -23,5 +23,7 @@ jobs:
         run: npm install
       - name: Type check
         run: npm run lint
+      - name: JPEG 2000 encoder tests
+        run: npm run test:jpeg2000
       - name: Production build
         run: npm run build
